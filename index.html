@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"/>
+<meta name="theme-color" content="#0a1a2e"/>
+<title>リレー作画カード</title>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+P+One&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:"Mochiy Pop P One",system-ui,sans-serif;color:#fff;
+  background:radial-gradient(800px 600px at 30% 20%,rgba(56,189,248,.4),transparent 70%),
+    radial-gradient(800px 600px at 70% 80%,rgba(244,114,182,.3),transparent 70%),
+    linear-gradient(180deg,#0a1a2e,#000);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;}
+#app{display:flex;flex-direction:column;align-items:center;height:100dvh;padding:14px 16px;gap:10px;max-width:520px;margin:0 auto;overflow:hidden;}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.title{font-size:clamp(20px,5.2vw,26px);
+  color:#fbbf24;-webkit-text-stroke:2.5px #000;paint-order:stroke fill;
+  text-shadow:3px 3px 0 #38bdf8,5px 5px 0 #000;
+  margin:0;transform:rotate(-2deg);}
+.tag{background:#38bdf8;color:#000;border:2.5px solid #000;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;box-shadow:2px 2px 0 #000;}
+
+.screen{flex:1;width:100%;display:none;flex-direction:column;gap:10px;min-height:0;overflow:hidden;}
+.screen.active{display:flex;}
+
+.menu-btn{width:100%;padding:18px;border:4px solid #000;border-radius:16px;
+  color:#fff;font-family:"Mochiy Pop P One";font-size:clamp(16px,4.5vw,20px);
+  cursor:pointer;box-shadow:6px 6px 0 #000;display:flex;align-items:center;gap:14px;}
+.menu-btn:active{transform:translate(3px,3px);box-shadow:3px 3px 0 #000;}
+.menu-btn .icon{font-size:32px;}
+.menu-btn .meta{flex:1;text-align:left;}
+.menu-btn .sub{font-size:11px;opacity:.85;display:block;margin-top:2px;font-weight:normal;}
+.menu-btn.create{background:linear-gradient(135deg,#38bdf8,#0284c7);}
+.menu-btn.deck{background:linear-gradient(135deg,#ec4899,#be185d);}
+.menu-btn.battle{background:linear-gradient(135deg,#f59e0b,#b45309);}
+
+.lead{font-size:13px;line-height:1.7;text-align:center;background:rgba(255,255,255,.06);
+  border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:12px;}
+.lead b{color:#fbbf24;}
+
+.btn{padding:12px 16px;border:3px solid #000;border-radius:12px;color:#fff;
+  font-family:"Mochiy Pop P One";font-size:14px;cursor:pointer;box-shadow:4px 4px 0 #000;}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000;}
+.btn.primary{background:linear-gradient(180deg,#38bdf8,#0284c7);}
+.btn.warn{background:linear-gradient(180deg,#ef4444,#991b1b);}
+.btn.go{background:linear-gradient(180deg,#10b981,#065f46);}
+.btn.secondary{background:rgba(255,255,255,.1);}
+.btn.share{background:#1da1f2;flex:0 0 auto;}
+.btn:disabled{opacity:.5;cursor:default;}
+.btn-row{width:100%;display:flex;gap:8px;flex-wrap:wrap;}
+.btn-row .btn{flex:1;min-width:0;}
+
+/* Setup */
+.setup-form{flex:1;display:flex;flex-direction:column;gap:12px;}
+.field{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.15);
+  border-radius:12px;padding:12px;}
+.field label{font-size:12px;opacity:.8;display:block;margin-bottom:6px;}
+.player-count-row{display:flex;gap:6px;}
+.pcount-btn{flex:1;padding:10px;border:2.5px solid #000;border-radius:10px;
+  background:rgba(255,255,255,.08);color:#fff;font-family:"Mochiy Pop P One";font-size:14px;
+  cursor:pointer;box-shadow:3px 3px 0 #000;}
+.pcount-btn.active{background:linear-gradient(180deg,#38bdf8,#0284c7);transform:translate(1px,1px);box-shadow:2px 2px 0 #000;}
+.player-name-input{width:100%;padding:8px 12px;background:rgba(0,0,0,.3);
+  border:2px solid #000;border-radius:8px;color:#fff;font-family:"Mochiy Pop P One";font-size:14px;}
+.player-list{display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;}
+.player-row{display:flex;align-items:center;gap:8px;}
+.player-row .num{flex-shrink:0;width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,#38bdf8,#0284c7);border:2px solid #000;
+  display:flex;align-items:center;justify-content:center;font-size:13px;}
+
+/* Turn header */
+.turn-header{background:rgba(0,0,0,.4);border:3px solid #000;border-radius:14px;
+  padding:10px 14px;box-shadow:4px 4px 0 #000;text-align:center;}
+.turn-step{font-size:11px;color:#a5f3fc;letter-spacing:.1em;}
+.turn-prompt{font-size:clamp(16px,5vw,22px);color:#fbbf24;line-height:1.3;margin-top:4px;}
+.turn-info{display:flex;justify-content:space-between;font-size:12px;opacity:.85;margin-top:6px;}
+.timer-bar{width:100%;height:8px;background:rgba(0,0,0,.4);border:1.5px solid #000;border-radius:999px;
+  overflow:hidden;margin-top:6px;}
+.timer-fill{height:100%;background:linear-gradient(90deg,#10b981,#fbbf24,#ef4444);transition:width .3s linear;}
+
+/* Canvas wrapper */
+.draw-wrap{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;}
+.canvas-frame{flex:1;background:#fff;border:4px solid #000;border-radius:12px;
+  box-shadow:5px 5px 0 #000;position:relative;overflow:hidden;min-height:0;}
+canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none;}
+
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:rgba(0,0,0,.4);
+  border:2px solid rgba(255,255,255,.15);border-radius:12px;padding:6px;}
+.color-row{display:flex;gap:4px;flex-wrap:wrap;}
+.color-btn{width:24px;height:24px;border-radius:50%;border:2px solid #000;cursor:pointer;
+  box-shadow:1px 1px 0 #000;}
+.color-btn.active{transform:scale(1.2);border-color:#fff;box-shadow:0 0 0 2px #000,0 0 0 3px #fff;}
+.tool-btn{background:rgba(255,255,255,.1);border:2px solid #000;color:#fff;
+  font-family:"Mochiy Pop P One";font-size:11px;padding:5px 10px;border-radius:8px;
+  cursor:pointer;box-shadow:2px 2px 0 #000;}
+.tool-btn:active,.tool-btn.active{transform:translate(1px,1px);box-shadow:1px 1px 0 #000;background:#38bdf8;color:#000;}
+.brush-row{display:flex;gap:3px;}
+.brush-btn{width:26px;height:26px;border:2px solid #000;border-radius:6px;cursor:pointer;
+  background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;
+  box-shadow:2px 2px 0 #000;}
+.brush-btn .dot{background:#fff;border-radius:50%;}
+.brush-btn.active{background:#38bdf8;}
+
+/* Pass-device modal */
+#pass-overlay{position:fixed;inset:0;display:none;background:rgba(0,0,0,.92);
+  align-items:center;justify-content:center;z-index:50;padding:20px;}
+#pass-overlay.show{display:flex;}
+.pass-box{background:linear-gradient(135deg,#0a1a2e,#1e3a8a);border:4px solid #fbbf24;
+  border-radius:18px;padding:24px;max-width:340px;width:100%;text-align:center;
+  box-shadow:8px 8px 0 #000;}
+.pass-icon{font-size:48px;margin-bottom:8px;animation:passBob 1s ease-in-out infinite;}
+@keyframes passBob{50%{transform:translateY(-6px);}}
+.pass-name{font-size:24px;color:#fbbf24;text-shadow:3px 3px 0 #000;margin:6px 0;}
+.pass-step{font-size:13px;color:#a5f3fc;margin-bottom:14px;line-height:1.6;}
+
+/* Card preview / display */
+.card-stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;}
+.card{position:relative;width:min(280px,72vw);aspect-ratio:5/7;
+  border:5px solid #000;border-radius:14px;background:#fff;color:#000;
+  overflow:hidden;box-shadow:8px 8px 0 #000;display:flex;flex-direction:column;}
+.card.r-N .card-rarity{background:#64748b;}
+.card.r-R .card-rarity{background:#3b82f6;}
+.card.r-SR .card-rarity{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#000;}
+.card.r-UR .card-rarity{background:linear-gradient(90deg,#ec4899,#8b5cf6,#06b6d4);
+  background-size:200% auto;animation:urShine 2s linear infinite;color:#fff;}
+@keyframes urShine{to{background-position:200% center;}}
+.card-rarity{position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  background:#000;color:#fff;font-size:10px;padding:2px 10px;border-radius:999px;
+  letter-spacing:.15em;z-index:5;}
+.card-name{position:absolute;top:24px;left:8px;right:8px;text-align:center;
+  font-size:13px;font-weight:bold;font-family:sans-serif;
+  background:rgba(255,255,255,.85);border:1.5px solid #000;border-radius:6px;
+  padding:2px 4px;line-height:1.2;z-index:5;}
+.card-art{position:absolute;left:10px;right:10px;top:50px;bottom:90px;
+  border:2px solid #000;border-radius:6px;overflow:hidden;background:#fff;}
+.card-art img{width:100%;height:100%;object-fit:cover;display:block;}
+.card-attr{position:absolute;top:50px;right:14px;width:34px;height:34px;border-radius:50%;
+  border:2px solid #000;background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:18px;z-index:6;box-shadow:2px 2px 0 #000;}
+.card-stats{position:absolute;left:10px;right:10px;bottom:8px;
+  background:linear-gradient(180deg,#fff,#f3f4f6);border:2px solid #000;border-radius:8px;
+  padding:6px 8px;font-family:sans-serif;font-size:12px;line-height:1.3;}
+.card-stats .name-line{font-weight:bold;font-size:11px;color:#0284c7;margin-bottom:2px;}
+.card-stats .stats-row{display:flex;justify-content:space-around;font-weight:bold;}
+.card-stats .stat{display:flex;flex-direction:column;align-items:center;}
+.card-stats .lbl{font-size:9px;opacity:.6;font-weight:normal;}
+.card-stats .val{font-size:14px;}
+.card-stats .skill{margin-top:4px;font-size:10px;color:#374151;border-top:1px dashed #ccc;padding-top:3px;}
+.card-stats .credits{font-size:9px;color:#94a3b8;margin-top:2px;line-height:1.2;}
+
+/* Deck list */
+.deck-list{flex:1;width:100%;overflow-y:auto;display:grid;
+  grid-template-columns:repeat(2,1fr);gap:10px;padding:4px;align-content:start;min-height:0;}
+.deck-card{background:#fff;color:#000;border:3px solid #000;border-radius:10px;
+  padding:6px;font-family:sans-serif;font-size:11px;
+  box-shadow:3px 3px 0 #000;position:relative;cursor:pointer;
+  display:flex;flex-direction:column;gap:4px;}
+.deck-card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000;}
+.deck-card.r-R{box-shadow:3px 3px 0 #3b82f6,5px 5px 0 #000;}
+.deck-card.r-SR{box-shadow:3px 3px 0 #f59e0b,5px 5px 0 #000;}
+.deck-card.r-UR{box-shadow:3px 3px 0 #ec4899,5px 5px 0 #000;}
+.deck-card.selected{outline:3px solid #fbbf24;outline-offset:2px;}
+.deck-card .thumb{aspect-ratio:1/1;background:#fff;border:1.5px solid #000;border-radius:6px;overflow:hidden;}
+.deck-card .thumb img{width:100%;height:100%;object-fit:contain;display:block;}
+.deck-card .nm{font-weight:bold;font-size:10px;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0284c7;}
+.deck-card .stat-row{display:flex;justify-content:space-between;font-size:10px;}
+.deck-card .stat-row .a{color:#dc2626;font-weight:bold;}
+.deck-card .stat-row .h{color:#16a34a;font-weight:bold;}
+.deck-card .rarity-badge{position:absolute;top:-6px;right:-6px;
+  font-size:9px;padding:2px 6px;border:2px solid #000;border-radius:999px;
+  background:#fff;color:#000;font-weight:bold;}
+.deck-card.r-R .rarity-badge{background:#3b82f6;color:#fff;}
+.deck-card.r-SR .rarity-badge{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#000;}
+.deck-card.r-UR .rarity-badge{background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;}
+.deck-empty{grid-column:1/-1;text-align:center;color:#a5f3fc;padding:30px 10px;font-size:13px;line-height:1.6;}
+
+/* Battle */
+.battle-arena{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:0;
+  background:radial-gradient(ellipse at 50% 50%,rgba(56,189,248,.15),rgba(0,0,0,.6) 75%);
+  border:3px solid #000;border-radius:16px;padding:10px;box-shadow:5px 5px 0 #000;}
+.bat-row{display:flex;align-items:center;justify-content:center;gap:6px;}
+.bat-card{width:60px;height:84px;border:2px solid #000;border-radius:6px;
+  background:#fff;color:#000;overflow:hidden;position:relative;
+  font-family:sans-serif;font-size:9px;display:flex;flex-direction:column;
+  flex-shrink:0;}
+.bat-card .thumb{height:60%;background:#fff;border-bottom:1.5px solid #000;}
+.bat-card .thumb img{width:100%;height:100%;object-fit:contain;}
+.bat-card .info{padding:2px 3px;display:flex;justify-content:space-between;font-weight:bold;font-size:9px;}
+.bat-card .info .a{color:#dc2626;}
+.bat-card .info .h{color:#16a34a;}
+.bat-card.dead{opacity:.3;filter:grayscale(1);}
+.bat-card.attacking{animation:atkAnim .5s ease-out;}
+@keyframes atkAnim{0%,100%{transform:translateY(0);}50%{transform:translateY(-30px) scale(1.1);}}
+.bat-card.hit{animation:hitAnim .4s ease-out;}
+@keyframes hitAnim{0%,100%{transform:translate(0);}25%{transform:translate(-6px,2px);}75%{transform:translate(6px,-2px);}}
+.vs-line{font-size:18px;text-align:center;color:#fbbf24;text-shadow:2px 2px 0 #000;letter-spacing:.2em;}
+.bat-info{display:flex;justify-content:space-between;font-size:11px;padding:0 6px;}
+.bat-info .name{font-weight:bold;}
+.bat-info .hp-bar{width:80px;height:8px;background:rgba(0,0,0,.5);border:1.5px solid #000;border-radius:999px;overflow:hidden;}
+.bat-info .hp-fill{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981);transition:width .3s;}
+.battle-log{flex:0 0 auto;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.15);
+  border-radius:10px;padding:8px;font-size:11px;line-height:1.5;overflow-y:auto;
+  font-family:monospace;color:#bef264;height:80px;}
+.battle-log .crit{color:#fbbf24;font-weight:bold;}
+.battle-log .hit{color:#f87171;}
+
+#overlay{position:fixed;inset:0;display:none;background:rgba(0,0,0,.85);
+  align-items:center;justify-content:center;z-index:50;padding:20px;}
+#overlay.show{display:flex;}
+.over-box{background:linear-gradient(135deg,#0a1a2e,#1e3a8a);border:4px solid #fbbf24;
+  border-radius:18px;padding:24px;max-width:340px;width:100%;text-align:center;
+  box-shadow:8px 8px 0 #000;}
+.over-title{font-size:32px;color:#fbbf24;text-shadow:3px 3px 0 #000;margin-bottom:10px;}
+.over-title.lose{color:#ef4444;}
+.over-sub{font-size:13px;opacity:.9;margin-bottom:18px;line-height:1.6;}
+</style>
+<style>/* spark-ux-v1 */input:not([type=button]):not([type=submit]):not([readonly]),textarea,select{font-size:16px}html{-webkit-text-size-adjust:100%}body{overscroll-behavior:none}button{touch-action:manipulation}</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="リレーカード">
+<!-- spark-pwa-v1 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="リレー作画カード">
+<meta property="og:description" content="みんなで交代に1枚を描いてバトル！">
+<meta property="og:url" content="https://maxtakaharu34-cmd.github.io/relay-cards-jp/">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="リレー作画カード">
+<meta name="twitter:description" content="みんなで交代に1枚を描いてバトル！">
+<meta name="twitter:image" content="og.png">
+<!-- spark-og-v1 -->
+<style>/* spark-ux-v2 */*{-webkit-touch-callout:none}html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}input,select,textarea{-webkit-appearance:none;appearance:none}button{cursor:pointer}button:disabled{cursor:not-allowed}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #5fc4ff;outline-offset:2px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}</style>
+<script>/* spark-ux-v2 haptic */(function(){if(!navigator.vibrate)return;var last=0;document.addEventListener("click",function(e){var now=Date.now();if(now-last<50)return;var t=e.target&&e.target.closest&&e.target.closest("button,a[role=button],[data-haptic]");if(!t||t.disabled)return;last=now;try{navigator.vibrate(8)}catch(_){}},{passive:true});})();</script>
+<style>/* spark-ux-v3 */#sx-loading{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:11000;display:none;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}#sx-loading.show{display:flex}#sx-loading .sp{width:50px;height:50px;border:5px solid rgba(255,255,255,.2);border-top-color:#5fc4ff;border-radius:50%;animation:sx-spin .8s linear infinite}@keyframes sx-spin{to{transform:rotate(360deg)}}.sx-toast{position:fixed;bottom:80px;left:50%;transform:translate(-50%,30px);background:#222;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:11500;opacity:0;transition:opacity .3s,transform .3s;max-width:90%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.4);font-family:system-ui,-apple-system,sans-serif;pointer-events:none}.sx-toast.show{opacity:1;transform:translate(-50%,0)}.sx-toast-success{background:#10b981}.sx-toast-error{background:#ef4444}.sx-toast-warn{background:#f59e0b}.sx-pwa-banner{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(20,20,30,.95);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;z-index:9998;max-width:92%;width:340px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;font-family:system-ui,-apple-system,sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:sx-pwa-in .35s ease-out}@keyframes sx-pwa-in{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translateX(-50%)}}.sx-pwa-banner .ico{font-size:22px;flex-shrink:0}.sx-pwa-banner .body{flex:1;line-height:1.3;min-width:0}.sx-pwa-banner .body b{display:block;font-size:12px;font-weight:700;margin-bottom:1px}.sx-pwa-banner .body span{font-size:10px;opacity:.7;display:block}.sx-pwa-banner button{flex-shrink:0;background:#5fc4ff;color:#000;border:0;padding:7px 12px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}.sx-pwa-banner button.x{background:transparent;color:#aaa;font-size:18px;padding:0;width:26px;height:26px;line-height:1}.sx-alert{padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.5;border:1.5px solid;font-family:system-ui,sans-serif}.sx-alert-error{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.4);color:#fff}.sx-alert-warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.4);color:#fff}.sx-alert-info{background:rgba(95,196,255,.12);border-color:rgba(95,196,255,.4);color:#fff}</style>
+<script>/* spark-ux-v3 */(function(){if(window.SX)return;function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}var SX={};window.SX=SX;var lEl=null,lN=0;SX.loading=function(on){if(on){lN++;if(!lEl){lEl=el("div");lEl.id="sx-loading";lEl.appendChild(el("div","sp"));document.body.appendChild(lEl)}lEl.classList.add("show")}else{lN=Math.max(0,lN-1);if(lN===0&&lEl)lEl.classList.remove("show")}};SX.toast=function(msg,opts){opts=opts||{};var t=el("div","sx-toast sx-toast-"+(opts.type||"info"),msg);document.body.appendChild(t);requestAnimationFrame(function(){t.classList.add("show")});setTimeout(function(){t.classList.remove("show");setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},300)},opts.duration||2200)};SX.success=function(m){SX.toast(m,{type:"success"})};SX.error=function(m,o){SX.toast(m,Object.assign({type:"error",duration:3500},o||{}))};SX.warn=function(m){SX.toast(m,{type:"warn"})};SX.alert=function(msg,kind){var d=el("div","sx-alert sx-alert-"+(kind||"info"),msg);return d};function pwa(){try{if(matchMedia("(display-mode: standalone)").matches)return;if(navigator.standalone)return;var key="sx-pwa-dismissed";var d=0;try{d=parseInt(localStorage.getItem(key)||"0",10)}catch(_){}if(Date.now()-d<7*86400000)return;var deferred=null,banner=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;show("android")});var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);if(isIOS&&!navigator.standalone){setTimeout(function(){show("ios")},6000)}function show(platform){if(banner)return;banner=el("div","sx-pwa-banner");banner.appendChild(el("div","ico","📱"));var b=el("div","body");b.appendChild(el("b","",platform==="ios"?"ホームに追加で再アクセス簡単！":"アプリとしてインストールできます"));b.appendChild(el("span","",platform==="ios"?"共有 → ホーム画面に追加":"タップでインストール"));banner.appendChild(b);var add=el("button","","追加");add.addEventListener("click",function(){if(deferred){deferred.prompt();deferred.userChoice.finally(function(){dismiss()})}else{SX.toast(platform==="ios"?"共有 → 「ホーム画面に追加」":"対応ブラウザでお試しを",{duration:4000});dismiss()}});var x=el("button","x","✕");x.addEventListener("click",dismiss);banner.appendChild(add);banner.appendChild(x);document.body.appendChild(banner);}function dismiss(){if(banner&&banner.parentNode)banner.parentNode.removeChild(banner);banner=null;try{localStorage.setItem(key,String(Date.now()))}catch(_){}}}catch(_){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",pwa);else pwa();})();</script>
+<script>/* spark-track-v1 */(function(){if(window.SX_TRACKED)return;window.SX_TRACKED=true;var SU="https://qheeiwmzkhovlfdruomk.supabase.co",SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoZWVpd216a2hvdmxmZHJ1b21rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2NzkyMTEsImV4cCI6MjA5MjI1NTIxMX0.eVKps24w6oydFOIQINhcuAXWlp29fXqylWOX8MxMRe0";var slug="";try{var parts=location.pathname.replace(/^\/|\/$/g,"").split("/");slug=parts[0]||"local"}catch(_){slug="unknown"}var sid="";try{sid=sessionStorage.getItem("sx_sid");if(!sid){sid=Math.random().toString(36).slice(2,10);sessionStorage.setItem("sx_sid",sid)}}catch(_){sid=Math.random().toString(36).slice(2,10)}var utm="";try{var p=new URLSearchParams(location.search);utm=p.get("utm_source")||p.get("ref")||""}catch(_){}var body={app_slug:slug,ref:(document.referrer||"").slice(0,200)||null,utm:utm.slice(0,50)||null,ua_mobile:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),session_id:sid};try{fetch(SU+"/rest/v1/pageviews",{method:"POST",headers:{"apikey":SK,"Authorization":"Bearer "+SK,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(body),keepalive:true}).catch(function(){})}catch(_){}})();</script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 class="title">🎨 リレーカード</h1>
+    <span class="tag" id="card-count">0枚</span>
+  </header>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="lead">
+      🎨 みんなで<b>1枚のカード</b>を交代で描く！<br>
+      頭→体→武器→装飾の<b>4ステップ</b>を分担<br>
+      予測不能なキメラカードでバトル！
+    </div>
+    <button class="menu-btn create" onclick="goto('setup')">
+      <span class="icon">🎨</span>
+      <span class="meta">リレー作画スタート<span class="sub">2〜4人で1枚を描く</span></span>
+      <span>→</span>
+    </button>
+    <button class="menu-btn deck" onclick="goto('deck')">
+      <span class="icon">🎴</span>
+      <span class="meta">デッキを見る<span class="sub" id="deck-sub">所持カード</span></span>
+      <span>→</span>
+    </button>
+    <button class="menu-btn battle" onclick="goto('select')">
+      <span class="icon">⚔️</span>
+      <span class="meta">CPUと対戦<span class="sub">3枚選んでバトル</span></span>
+      <span>→</span>
+    </button>
+    <div style="display:flex;gap:8px;width:100%;">
+      <button class="btn share" data-share style="flex:1;">🔗 シェア</button>
+      <button class="btn warn" onclick="resetAll()" style="flex:0 0 auto;">🗑️</button>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <div class="screen" id="screen-setup">
+    <div class="setup-form">
+      <div class="field">
+        <label>👥 プレイヤー人数</label>
+        <div class="player-count-row" id="pc-row">
+          <button class="pcount-btn" data-n="2">2人</button>
+          <button class="pcount-btn active" data-n="3">3人</button>
+          <button class="pcount-btn" data-n="4">4人</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>📛 名前を入力（空欄でも OK）</label>
+        <div class="player-list" id="player-list"></div>
+      </div>
+      <div class="field" style="font-size:12px;line-height:1.7;">
+        🎯 <b>遊び方:</b><br>
+        順番に<b>1ステップずつ描く</b>(各30秒)<br>
+        ① 頭・顔　② 体・胴　③ 武器・道具　④ 装飾・背景<br>
+        ステップが人数より多い場合、最初の人がもう一周します
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="goto('home')">← 戻る</button>
+      <button class="btn go" onclick="startRelay()">🎨 開始！</button>
+    </div>
+  </div>
+
+  <!-- DRAW -->
+  <div class="screen" id="screen-draw">
+    <div class="turn-header">
+      <div class="turn-step" id="turn-step">STEP 1 / 4</div>
+      <div class="turn-prompt" id="turn-prompt">頭・顔を描こう</div>
+      <div class="turn-info">
+        <span>🖌️ <b id="turn-player">プレイヤー1</b></span>
+        <span id="turn-time">⏱ 30s</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+    </div>
+    <div class="draw-wrap">
+      <div class="canvas-frame">
+        <canvas id="cv"></canvas>
+      </div>
+      <div class="tools">
+        <div class="color-row" id="color-row"></div>
+        <div class="brush-row">
+          <button class="brush-btn" data-size="2" title="細"><div class="dot" style="width:4px;height:4px;"></div></button>
+          <button class="brush-btn active" data-size="5" title="中"><div class="dot" style="width:8px;height:8px;"></div></button>
+          <button class="brush-btn" data-size="10" title="太"><div class="dot" style="width:14px;height:14px;"></div></button>
+        </div>
+        <button class="tool-btn" id="eraser-btn">🧽 消</button>
+        <button class="tool-btn" id="undo-btn">↶ 戻</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn warn" onclick="abortRelay()">✖ 中止</button>
+      <button class="btn go" onclick="finishStep()">✅ 次の人</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW (after relay complete) -->
+  <div class="screen" id="screen-preview">
+    <div class="card-stage">
+      <div class="card" id="preview-card"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="goto('home')">→ ホーム</button>
+      <button class="btn go" onclick="saveCard()">💾 デッキに追加</button>
+    </div>
+  </div>
+
+  <!-- DECK -->
+  <div class="screen" id="screen-deck">
+    <div class="deck-list" id="deck-list"></div>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="goto('home')">← ホーム</button>
+      <button class="btn primary" onclick="goto('setup')">＋ 追加</button>
+    </div>
+  </div>
+
+  <!-- SELECT -->
+  <div class="screen" id="screen-select">
+    <div style="text-align:center;font-size:13px;color:#fbbf24;">
+      バトル用<b style="font-size:18px;">3枚</b>を選んでね（<span id="sel-count">0</span>/3）
+    </div>
+    <div class="deck-list" id="select-list"></div>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="goto('home')">← 戻る</button>
+      <button class="btn go" id="start-battle-btn" onclick="startBattle()" disabled>⚔️ バトル開始</button>
+    </div>
+  </div>
+
+  <!-- BATTLE -->
+  <div class="screen" id="screen-battle">
+    <div class="battle-arena">
+      <div>
+        <div class="bat-info"><span class="name">🤖 CPU</span><div class="hp-bar"><div class="hp-fill" id="cpu-hp"></div></div></div>
+        <div class="bat-row" id="cpu-row"></div>
+      </div>
+      <div class="vs-line">⚔ V S ⚔</div>
+      <div>
+        <div class="bat-row" id="me-row"></div>
+        <div class="bat-info"><span class="name">👤 あなた</span><div class="hp-bar"><div class="hp-fill" id="me-hp"></div></div></div>
+      </div>
+    </div>
+    <div class="battle-log" id="battle-log"></div>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="goto('home')">→ ホーム</button>
+      <button class="btn primary" onclick="nextTurn()">▶ 次のターン</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pass-device modal -->
+<div id="pass-overlay"><div class="pass-box">
+  <div class="pass-icon">🤝</div>
+  <div class="pass-step" id="pass-step">STEP 2 / 4</div>
+  <div class="pass-name" id="pass-name">プレイヤー2</div>
+  <div class="pass-step" id="pass-prompt">体・胴を描こう</div>
+  <button class="btn primary" onclick="startNextStep()" style="width:100%;">準備OK！描く →</button>
+</div></div>
+
+<!-- Result overlay -->
+<div id="overlay"><div class="over-box">
+  <div class="over-title" id="over-title">🏆 勝利！</div>
+  <div class="over-sub" id="over-sub"></div>
+  <button class="btn primary" onclick="closeOverlay();goto('home')" style="width:100%;">ホームへ</button>
+</div></div>
+
+<script>
+// ════════════════════════════════════════
+//   Config
+// ════════════════════════════════════════
+const STORE_KEY = 'relay_cards_v1';
+const STEP_TIME = 30;
+const STEPS = [
+  { name: '頭・顔', emoji: '😀' },
+  { name: '体・胴', emoji: '👕' },
+  { name: '武器・道具', emoji: '⚔️' },
+  { name: '装飾・背景', emoji: '✨' },
+];
+const COLORS = ['#000','#ef4444','#f59e0b','#fbbf24','#10b981','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#92400e','#fff'];
+const ATTRS = {
+  fire:    {emoji:'🔥', name:'火', strong:'grass', weak:'water'},
+  water:   {emoji:'💧', name:'水', strong:'fire',  weak:'electric'},
+  grass:   {emoji:'🌿', name:'草', strong:'water', weak:'fire'},
+  electric:{emoji:'⚡', name:'電', strong:'water', weak:'grass'},
+  light:   {emoji:'✨', name:'光', strong:'dark',  weak:'dark'},
+  dark:    {emoji:'🌑', name:'闇', strong:'light', weak:'light'},
+};
+const NAME_PARTS = {
+  prefix:['炎','水','風','雷','光','闇','銀','黒','紅','蒼','翠','金','幻','聖','邪','禁断','古代','異形'],
+  suffix:['キメラ','合体獣','創造神','神獣','魔獣','幻獣','英雄','勇者','賢者','の魂','の影','の眷属','合作王'],
+};
+
+let state = {
+  cards: [],
+  selected: [],
+  battle: null,
+};
+
+function load() {
+  try {
+    const j = localStorage.getItem(STORE_KEY);
+    if (j) state = { ...state, ...JSON.parse(j) };
+  } catch(_){}
+  state.selected = []; state.battle = null;
+  refreshUI();
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ cards: state.cards })); } catch(_){}
+}
+
+// ════════════════════════════════════════
+//   Setup
+// ════════════════════════════════════════
+let setupCount = 3;
+let setupNames = [];
+
+function rebuildSetup() {
+  const pcr = document.getElementById('pc-row');
+  pcr.querySelectorAll('.pcount-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.n) === setupCount);
+    b.onclick = () => { setupCount = parseInt(b.dataset.n); rebuildSetup(); };
+  });
+  const list = document.getElementById('player-list');
+  while (list.firstChild) list.removeChild(list.firstChild);
+  for (let i = 0; i < setupCount; i++) {
+    const row = document.createElement('div'); row.className = 'player-row';
+    const num = document.createElement('div'); num.className = 'num'; num.textContent = i+1;
+    const inp = document.createElement('input'); inp.className = 'player-name-input';
+    inp.placeholder = 'プレイヤー' + (i+1);
+    inp.value = setupNames[i] || '';
+    inp.oninput = e => { setupNames[i] = e.target.value; };
+    row.appendChild(num); row.appendChild(inp);
+    list.appendChild(row);
+  }
+}
+
+// ════════════════════════════════════════
+//   Drawing canvas
+// ════════════════════════════════════════
+let canvas, ctx;
+let drawing = false;
+let drawColor = '#000';
+let drawSize = 5;
+let isErasing = false;
+let stack = [];  // Snapshots per stroke for undo
+
+let relay = null; // { players, count, currentStep, layers: [imgData per step] }
+let timerInt = null;
+
+function setupCanvas() {
+  canvas = document.getElementById('cv');
+  // Size: match parent
+  const r = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.max(400, Math.floor(r.width * 2));
+  canvas.height = Math.floor(canvas.width * (r.height / r.width));
+  canvas.style.width = '100%'; canvas.style.height = '100%';
+  ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Listeners
+  canvas.onpointerdown = e => {
+    e.preventDefault(); drawing = true;
+    stack.push(canvas.toDataURL());
+    if (stack.length > 12) stack.shift();
+    drawTo(e, true);
+  };
+  canvas.onpointermove = e => {
+    if (!drawing) return;
+    e.preventDefault();
+    drawTo(e, false);
+  };
+  canvas.onpointerup = canvas.onpointerleave = e => { drawing = false; };
+}
+
+function drawTo(e, start) {
+  const r = canvas.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (canvas.width / r.width);
+  const y = (e.clientY - r.top) * (canvas.height / r.height);
+  ctx.strokeStyle = isErasing ? '#fff' : drawColor;
+  ctx.lineWidth = (isErasing ? drawSize * 3 : drawSize) * (canvas.width / r.width);
+  if (start) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+0.1, y+0.1); ctx.stroke(); }
+  else { ctx.lineTo(x, y); ctx.stroke(); }
+}
+
+function rebuildColorRow() {
+  const cr = document.getElementById('color-row');
+  while (cr.firstChild) cr.removeChild(cr.firstChild);
+  COLORS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'color-btn' + (c === drawColor && !isErasing ? ' active' : '');
+    b.style.background = c;
+    b.onclick = () => { drawColor = c; isErasing = false; document.getElementById('eraser-btn').classList.remove('active'); rebuildColorRow(); };
+    cr.appendChild(b);
+  });
+}
+
+function bindToolButtons() {
+  document.getElementById('eraser-btn').onclick = e => {
+    isErasing = !isErasing;
+    e.currentTarget.classList.toggle('active', isErasing);
+    rebuildColorRow();
+  };
+  document.getElementById('undo-btn').onclick = () => {
+    if (stack.length === 0) return;
+    const last = stack.pop();
+    const im = new Image();
+    im.onload = () => { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(im, 0, 0); };
+    im.src = last;
+  };
+  document.querySelectorAll('.brush-btn').forEach(b => {
+    b.onclick = () => {
+      drawSize = parseInt(b.dataset.size);
+      document.querySelectorAll('.brush-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    };
+  });
+}
+
+// ════════════════════════════════════════
+//   Relay flow
+// ════════════════════════════════════════
+function startRelay() {
+  const players = [];
+  for (let i = 0; i < setupCount; i++) {
+    players.push((setupNames[i] || '').trim() || ('プレイヤー' + (i+1)));
+  }
+  relay = {
+    players,
+    currentStep: 0,
+    totalSteps: STEPS.length,
+  };
+  goto('draw');
+  setupCanvas();
+  rebuildColorRow();
+  bindToolButtons();
+  showStep(0);
+}
+
+function showStep(idx) {
+  const stp = STEPS[idx];
+  const pIdx = idx % relay.players.length;
+  document.getElementById('turn-step').textContent = `STEP ${idx+1} / ${STEPS.length}`;
+  document.getElementById('turn-prompt').textContent = stp.emoji + ' ' + stp.name + 'を描こう';
+  document.getElementById('turn-player').textContent = relay.players[pIdx];
+  startTimer();
+  stack = [];
+}
+
+function startNextStep() {
+  document.getElementById('pass-overlay').classList.remove('show');
+  showStep(relay.currentStep);
+}
+
+function showPassOverlay() {
+  const idx = relay.currentStep;
+  const stp = STEPS[idx];
+  const pIdx = idx % relay.players.length;
+  document.getElementById('pass-step').textContent = `STEP ${idx+1} / ${STEPS.length}`;
+  document.getElementById('pass-name').textContent = '🤝 ' + relay.players[pIdx] + ' へ';
+  document.getElementById('pass-prompt').textContent = stp.emoji + ' ' + stp.name + 'を描こう';
+  document.getElementById('pass-overlay').classList.add('show');
+}
+
+function startTimer() {
+  let remaining = STEP_TIME;
+  document.getElementById('turn-time').textContent = '⏱ ' + remaining + 's';
+  document.getElementById('timer-fill').style.width = '100%';
+  if (timerInt) clearInterval(timerInt);
+  timerInt = setInterval(() => {
+    remaining--;
+    document.getElementById('turn-time').textContent = '⏱ ' + remaining + 's';
+    document.getElementById('timer-fill').style.width = (remaining / STEP_TIME * 100) + '%';
+    if (remaining <= 0) {
+      clearInterval(timerInt);
+      finishStep();
+    }
+  }, 1000);
+}
+
+function finishStep() {
+  if (timerInt) clearInterval(timerInt);
+  relay.currentStep++;
+  if (relay.currentStep >= STEPS.length) {
+    completeRelay();
+  } else {
+    showPassOverlay();
+  }
+  try { navigator.vibrate && navigator.vibrate(20); } catch(_){}
+}
+
+function abortRelay() {
+  if (!confirm('描いた内容を破棄して中止しますか？')) return;
+  if (timerInt) clearInterval(timerInt);
+  relay = null;
+  goto('home');
+}
+
+// ════════════════════════════════════════
+//   Card generation from canvas
+// ════════════════════════════════════════
+function analyzeCanvas() {
+  // Sample image data
+  const t = document.createElement('canvas'); t.width=64;t.height=64;
+  const tc = t.getContext('2d');
+  tc.drawImage(canvas, 0, 0, 64, 64);
+  const data = tc.getImageData(0,0,64,64).data;
+  let r=0,g=0,b=0,bright=0,colorVar=0,n=0,nonWhite=0;
+  let prevR=data[0],prevG=data[1],prevB=data[2];
+  for (let i = 0; i < data.length; i += 4) {
+    r += data[i]; g += data[i+1]; b += data[i+2];
+    bright += (data[i] + data[i+1] + data[i+2]) / 3;
+    colorVar += Math.abs(data[i] - prevR) + Math.abs(data[i+1] - prevG) + Math.abs(data[i+2] - prevB);
+    prevR = data[i]; prevG = data[i+1]; prevB = data[i+2];
+    if (data[i] < 230 || data[i+1] < 230 || data[i+2] < 230) nonWhite++;
+    n++;
+  }
+  r/=n; g/=n; b/=n; bright/=n; colorVar/=n;
+  const fill = nonWhite / n; // 0..1
+
+  let attr;
+  if (bright < 60) attr = 'dark';
+  else if (r > g + 25 && r > b + 25) attr = 'fire';
+  else if (b > r + 20 && b > g) attr = 'water';
+  else if (g > r && g > b) attr = 'grass';
+  else if (r > 150 && b > 150) attr = 'electric';
+  else if (bright > 220) attr = 'light';
+  else attr = bright > 130 ? 'light' : 'dark';
+
+  const atk = Math.max(4, Math.min(22, Math.round(6 + colorVar / 5 + fill * 8 + Math.random()*3)));
+  const hp = Math.max(10, Math.min(32, Math.round(12 + bright / 12 + fill * 6 + Math.random()*4)));
+
+  // Rarity from collaborative complexity
+  const score = (colorVar/30) + fill*2 + (relay ? relay.players.length * 0.3 : 0) + Math.random()*1.5;
+  let rarity = 'N';
+  if (score > 4) rarity = 'UR';
+  else if (score > 2.8) rarity = 'SR';
+  else if (score > 1.6) rarity = 'R';
+
+  return { attr, atk, hp, rarity };
+}
+
+const SKILLS = {
+  N: ['通常攻撃','体当たり','かみつき','ひっかき'],
+  R: ['二連撃','カウンター','防御UP','5回復'],
+  SR: ['会心の一撃','貫通攻撃','チャージ攻撃','HP吸収'],
+  UR: ['必殺技','全体攻撃','蘇生','即死攻撃'],
+};
+function genName() {
+  const p = NAME_PARTS.prefix[Math.floor(Math.random()*NAME_PARTS.prefix.length)];
+  const s = NAME_PARTS.suffix[Math.floor(Math.random()*NAME_PARTS.suffix.length)];
+  return p + s;
+}
+function genSkill(rarity) {
+  const list = SKILLS[rarity] || SKILLS.N;
+  return list[Math.floor(Math.random()*list.length)];
+}
+
+let pendingCard = null;
+
+function completeRelay() {
+  const an = analyzeCanvas();
+  // Crop to white-trimmed bounding box for cleaner card art (or use full canvas)
+  const dataUrl = canvas.toDataURL('image/png');
+  const card = {
+    id: 'rc' + Date.now() + Math.random().toString(36).slice(2,5),
+    name: genName(),
+    img: dataUrl,
+    attr: an.attr,
+    atk: an.atk,
+    hp: an.hp,
+    rarity: an.rarity,
+    skill: genSkill(an.rarity),
+    creators: relay.players.slice(),
+    createdAt: Date.now(),
+  };
+  pendingCard = card;
+  goto('preview');
+  renderCardLarge(card, document.getElementById('preview-card'));
+  if (window.SX && card.rarity === 'UR') SX.success('🌈 UR！レア度 MAX！');
+  else if (window.SX && card.rarity === 'SR') SX.success('⭐ SR ゲット！');
+  try { navigator.vibrate && navigator.vibrate([30,40,80]); } catch(_){}
+}
+
+function renderCardLarge(card, host) {
+  while (host.firstChild) host.removeChild(host.firstChild);
+  host.className = 'card r-' + card.rarity;
+  const r = document.createElement('div'); r.className = 'card-rarity'; r.textContent = card.rarity; host.appendChild(r);
+  const n = document.createElement('div'); n.className = 'card-name'; n.textContent = card.name; host.appendChild(n);
+  const a = document.createElement('div'); a.className = 'card-attr'; a.textContent = ATTRS[card.attr].emoji; host.appendChild(a);
+  const art = document.createElement('div'); art.className = 'card-art';
+  const img = document.createElement('img'); img.src = card.img;
+  img.style.objectFit = 'contain'; img.style.background = '#fff';
+  art.appendChild(img); host.appendChild(art);
+  const stats = document.createElement('div'); stats.className = 'card-stats';
+  const nl = document.createElement('div'); nl.className = 'name-line';
+  nl.textContent = ATTRS[card.attr].name + '属性';
+  stats.appendChild(nl);
+  const sr = document.createElement('div'); sr.className = 'stats-row';
+  ['ATK','HP'].forEach((k,i) => {
+    const st = document.createElement('div'); st.className = 'stat';
+    const lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.textContent = k;
+    const v = document.createElement('div'); v.className = 'val';
+    v.textContent = i === 0 ? card.atk : card.hp;
+    v.style.color = i === 0 ? '#dc2626' : '#16a34a';
+    st.appendChild(lbl); st.appendChild(v);
+    sr.appendChild(st);
+  });
+  stats.appendChild(sr);
+  const sk = document.createElement('div'); sk.className = 'skill';
+  sk.textContent = '✨ ' + card.skill;
+  stats.appendChild(sk);
+  if (card.creators && card.creators.length) {
+    const cr = document.createElement('div'); cr.className = 'credits';
+    cr.textContent = '🎨 ' + card.creators.join(' / ');
+    stats.appendChild(cr);
+  }
+  host.appendChild(stats);
+}
+
+function renderDeckCard(card, hostList, onClick, selected) {
+  const c = document.createElement('div');
+  c.className = 'deck-card r-' + card.rarity + (selected ? ' selected' : '');
+  c.onclick = () => onClick(card);
+  const rb = document.createElement('div'); rb.className = 'rarity-badge'; rb.textContent = card.rarity;
+  c.appendChild(rb);
+  const t = document.createElement('div'); t.className = 'thumb';
+  const img = document.createElement('img'); img.src = card.img; t.appendChild(img);
+  c.appendChild(t);
+  const nm = document.createElement('div'); nm.className = 'nm';
+  nm.textContent = ATTRS[card.attr].emoji + ' ' + card.name;
+  c.appendChild(nm);
+  const sr = document.createElement('div'); sr.className = 'stat-row';
+  const a = document.createElement('span'); a.className = 'a'; a.textContent = '⚔'+card.atk;
+  const h = document.createElement('span'); h.className = 'h'; h.textContent = '❤'+card.hp;
+  sr.appendChild(a); sr.appendChild(h);
+  c.appendChild(sr);
+  hostList.appendChild(c);
+}
+
+function saveCard() {
+  if (!pendingCard) return;
+  state.cards.push(pendingCard);
+  save();
+  pendingCard = null;
+  refreshUI();
+  if (window.SX) SX.success('デッキに追加しました');
+  goto('deck');
+}
+
+// ════════════════════════════════════════
+//   Deck / Select
+// ════════════════════════════════════════
+function refreshUI() {
+  document.getElementById('card-count').textContent = state.cards.length + '枚';
+  document.getElementById('deck-sub').textContent = '所持カード: ' + state.cards.length + '枚';
+  const dl = document.getElementById('deck-list');
+  while (dl.firstChild) dl.removeChild(dl.firstChild);
+  if (state.cards.length === 0) {
+    const e = document.createElement('div'); e.className = 'deck-empty';
+    e.textContent = '📭 まだカードがありません\n「リレー作画」から1枚描こう！';
+    dl.appendChild(e);
+  } else {
+    [...state.cards].sort((a,b) => b.createdAt - a.createdAt).forEach(c => {
+      renderDeckCard(c, dl, () => showCardDetail(c));
+    });
+  }
+}
+
+function showCardDetail(card) {
+  pendingCard = card;
+  goto('preview');
+  renderCardLarge(card, document.getElementById('preview-card'));
+  const row = document.querySelector('#screen-preview .btn-row');
+  while (row.firstChild) row.removeChild(row.firstChild);
+  const back = document.createElement('button');
+  back.className = 'btn secondary'; back.textContent = '← 戻る';
+  back.onclick = () => { restorePreviewButtons(); goto('deck'); };
+  const del = document.createElement('button');
+  del.className = 'btn warn'; del.textContent = '🗑️ 削除';
+  del.onclick = () => {
+    state.cards = state.cards.filter(x => x.id !== card.id);
+    save(); restorePreviewButtons(); refreshUI(); goto('deck');
+    if (window.SX) SX.success('削除しました');
+  };
+  row.appendChild(back); row.appendChild(del);
+}
+function restorePreviewButtons() {
+  const row = document.querySelector('#screen-preview .btn-row');
+  while (row.firstChild) row.removeChild(row.firstChild);
+  const b1 = document.createElement('button');
+  b1.className = 'btn secondary'; b1.textContent = '→ ホーム';
+  b1.onclick = () => goto('home');
+  const b2 = document.createElement('button');
+  b2.className = 'btn go'; b2.textContent = '💾 デッキに追加';
+  b2.onclick = saveCard;
+  row.appendChild(b1); row.appendChild(b2);
+}
+
+function refreshSelectScreen() {
+  const sl = document.getElementById('select-list');
+  while (sl.firstChild) sl.removeChild(sl.firstChild);
+  if (state.cards.length === 0) {
+    const e = document.createElement('div'); e.className = 'deck-empty';
+    e.textContent = '📭 カードを描いてからバトルに来てね';
+    sl.appendChild(e);
+    document.getElementById('start-battle-btn').disabled = true;
+    return;
+  }
+  state.cards.forEach(c => {
+    const sel = state.selected.includes(c.id);
+    renderDeckCard(c, sl, () => toggleSelect(c), sel);
+  });
+  document.getElementById('sel-count').textContent = state.selected.length;
+  document.getElementById('start-battle-btn').disabled = state.selected.length !== 3;
+}
+function toggleSelect(card) {
+  const i = state.selected.indexOf(card.id);
+  if (i >= 0) state.selected.splice(i, 1);
+  else if (state.selected.length < 3) state.selected.push(card.id);
+  refreshSelectScreen();
+}
+
+// ════════════════════════════════════════
+//   Battle (similar to photo-cards-jp)
+// ════════════════════════════════════════
+function startBattle() {
+  if (state.selected.length !== 3) return;
+  const my = state.selected.map(id => state.cards.find(c => c.id === id)).map(c => ({...c, curHp: c.hp, maxHp: c.hp}));
+  let pool = [...state.cards];
+  while (pool.length < 6) pool.push(generateRandomEnemy());
+  const cpu = [];
+  while (cpu.length < 3) {
+    const c = pool[Math.floor(Math.random()*pool.length)];
+    cpu.push({...c, id:'cpu'+cpu.length, curHp: c.hp, maxHp: c.hp});
+  }
+  state.battle = { my, cpu, turn: 0,
+    myMaxHp: my.reduce((s,c)=>s+c.hp,0),
+    cpuMaxHp: cpu.reduce((s,c)=>s+c.hp,0) };
+  goto('battle');
+  renderBattle();
+  log('⚔️ バトル開始！');
+}
+
+function generateRandomEnemy() {
+  const attrs = Object.keys(ATTRS);
+  const attr = attrs[Math.floor(Math.random()*attrs.length)];
+  const rar = ['N','N','N','R','R','SR','UR'][Math.floor(Math.random()*7)];
+  const baseAtk = {N:6,R:9,SR:13,UR:17}[rar];
+  const baseHp = {N:14,R:18,SR:22,UR:28}[rar];
+  return {
+    id:'gen'+Math.random(),
+    name: genName(),
+    img: cpuPlaceholder(attr),
+    attr, atk: baseAtk + Math.floor(Math.random()*4), hp: baseHp + Math.floor(Math.random()*5),
+    rarity: rar, skill: genSkill(rar),
+  };
+}
+function cpuPlaceholder(attr) {
+  const colors = {fire:'#ef4444',water:'#3b82f6',grass:'#10b981',electric:'#fbbf24',light:'#fef3c7',dark:'#1e293b'};
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${colors[attr]}"/><text x="100" y="135" font-size="120" text-anchor="middle">${ATTRS[attr].emoji}</text></svg>`);
+}
+
+function renderBattle() {
+  const b = state.battle;
+  ['cpu-row','me-row'].forEach((rid, side) => {
+    const row = document.getElementById(rid);
+    while (row.firstChild) row.removeChild(row.firstChild);
+    const cards = side === 0 ? b.cpu : b.my;
+    cards.forEach((c, idx) => {
+      const el = document.createElement('div');
+      el.className = 'bat-card' + (c.curHp <= 0 ? ' dead' : '');
+      el.dataset.side = side; el.dataset.idx = idx;
+      const t = document.createElement('div'); t.className = 'thumb';
+      const img = document.createElement('img'); img.src = c.img; t.appendChild(img);
+      el.appendChild(t);
+      const info = document.createElement('div'); info.className = 'info';
+      const a = document.createElement('span'); a.className = 'a'; a.textContent = '⚔'+c.atk;
+      const h = document.createElement('span'); h.className = 'h'; h.textContent = '❤'+c.curHp;
+      info.appendChild(a); info.appendChild(h);
+      el.appendChild(info);
+      row.appendChild(el);
+    });
+  });
+  document.getElementById('me-hp').style.width = ((b.my.reduce((s,c)=>s+Math.max(0,c.curHp),0) / b.myMaxHp) * 100) + '%';
+  document.getElementById('cpu-hp').style.width = ((b.cpu.reduce((s,c)=>s+Math.max(0,c.curHp),0) / b.cpuMaxHp) * 100) + '%';
+}
+
+function log(msg, cls) {
+  const el = document.getElementById('battle-log');
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+function attrMul(a, d) {
+  if (ATTRS[a].strong === d) return 1.5;
+  if (ATTRS[a].weak === d) return 0.6;
+  return 1.0;
+}
+function nextTurn() {
+  const b = state.battle; if (!b) return;
+  const myAlive = b.my.filter(c => c.curHp > 0);
+  const cpuAlive = b.cpu.filter(c => c.curHp > 0);
+  if (myAlive.length === 0 || cpuAlive.length === 0) { endBattle(); return; }
+  const att = myAlive[b.turn % myAlive.length];
+  const def = cpuAlive[Math.floor(Math.random() * cpuAlive.length)];
+  doAttack(att, def, false);
+  setTimeout(() => {
+    const a2 = b.my.filter(c => c.curHp > 0);
+    const c2 = b.cpu.filter(c => c.curHp > 0);
+    if (a2.length > 0 && c2.length > 0) {
+      doAttack(c2[Math.floor(Math.random()*c2.length)], a2[Math.floor(Math.random()*a2.length)], true);
+    }
+    b.turn++;
+    if (b.my.every(c => c.curHp <= 0) || b.cpu.every(c => c.curHp <= 0)) setTimeout(endBattle, 500);
+  }, 800);
+}
+function doAttack(att, def, isEnemy) {
+  const mul = attrMul(att.attr, def.attr);
+  const crit = Math.random() < (att.rarity === 'UR' ? 0.3 : att.rarity === 'SR' ? 0.2 : 0.08);
+  let dmg = Math.round(att.atk * mul * (crit ? 2 : 1));
+  def.curHp -= dmg; if (def.curHp < 0) def.curHp = 0;
+  let tag = '';
+  if (mul > 1) tag = '効果バツグン！';
+  else if (mul < 1) tag = '効果いまひとつ...';
+  if (crit) tag = '⚡ 会心の一撃！' + tag;
+  log((isEnemy?'🤖':'👤') + ' ' + att.name + ' → ' + def.name + ' に ' + dmg + ' ダメージ ' + tag, crit ? 'crit' : 'hit');
+  const side = isEnemy ? 0 : 1;
+  const aIdx = (isEnemy ? state.battle.cpu : state.battle.my).indexOf(att);
+  const dIdx = (isEnemy ? state.battle.my : state.battle.cpu).indexOf(def);
+  const aEl = document.querySelector('.bat-card[data-side="' + side + '"][data-idx="' + aIdx + '"]');
+  const dEl = document.querySelector('.bat-card[data-side="' + (1-side) + '"][data-idx="' + dIdx + '"]');
+  if (aEl) { aEl.classList.add('attacking'); setTimeout(() => aEl.classList.remove('attacking'), 500); }
+  if (dEl) { setTimeout(() => { dEl.classList.add('hit'); setTimeout(() => dEl.classList.remove('hit'), 400); }, 250); }
+  setTimeout(renderBattle, 500);
+  try { navigator.vibrate && navigator.vibrate(crit ? [25,40,25] : 8); } catch(_){}
+}
+function endBattle() {
+  const b = state.battle; if (!b) return;
+  const won = b.cpu.every(c => c.curHp <= 0);
+  document.getElementById('over-title').textContent = won ? '🏆 勝利！' : '💀 敗北...';
+  document.getElementById('over-title').className = 'over-title' + (won ? '' : ' lose');
+  document.getElementById('over-sub').textContent = won
+    ? '生存カード: ' + b.my.filter(c => c.curHp > 0).length + '/3'
+    : 'デッキを変えてリトライ！';
+  document.getElementById('overlay').classList.add('show');
+  state.battle = null; state.selected = [];
+}
+function closeOverlay() { document.getElementById('overlay').classList.remove('show'); }
+
+// ════════════════════════════════════════
+//   Navigation
+// ════════════════════════════════════════
+function goto(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (name === 'setup') rebuildSetup();
+  if (name === 'select') refreshSelectScreen();
+}
+function resetAll() {
+  if (!confirm('全カードを削除しますか？')) return;
+  state.cards = []; state.selected = [];
+  save(); refreshUI();
+  if (window.SX) SX.success('リセットしました');
+}
+
+load();
+</script>
+<style>/* spark-cross-v3 */#sx-apps{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));z-index:9999;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;border:2px solid rgba(255,255,255,.4);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.4)}#sx-apps:active{transform:scale(.92)}#sx-modal{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif}#sx-modal.open{display:flex}#sx-modal-inner{background:#1a1a2e;border:2px solid rgba(255,255,255,.2);border-radius:14px;max-width:420px;width:100%;max-height:80vh;overflow:hidden;display:flex;flex-direction:column;color:#fff}#sx-modal-head{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center}#sx-modal-head .ttl{font-size:14px;font-weight:bold}#sx-modal-close{background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer;padding:0;line-height:1;width:32px;height:32px}#sx-list-host{flex:1;overflow-y:auto}#sx-modal-list{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}#sx-modal-list a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;color:#fff;text-decoration:none;border-radius:10px;background:rgba(255,255,255,.05);font-size:11px;text-align:center;line-height:1.3}#sx-modal-list a:active{background:rgba(255,255,255,.15);transform:scale(.97)}#sx-modal-list .e{font-size:28px;line-height:1}.sx-skel{padding:32px 16px;text-align:center;opacity:.6;font-size:12px}</style>
+<button id="sx-apps" aria-label="other apps">🎮</button>
+<script>(function(){var SU="https://qheeiwmzkhovlfdruomk.supabase.co",SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoZWVpd216a2hvdmxmZHJ1b21rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2NzkyMTEsImV4cCI6MjA5MjI1NTIxMX0.eVKps24w6oydFOIQINhcuAXWlp29fXqylWOX8MxMRe0";var CK="sx_apps_cache_v1",TTL=5*60*1000;var b=document.getElementById("sx-apps");if(!b)return;var m=null,host=null,titleEl=null;function lc(){try{var c=JSON.parse(localStorage.getItem(CK)||"null");if(c&&Date.now()-c.t<TTL)return c.apps}catch(_){}return null}function sc(a){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),apps:a}))}catch(_){}}function fetchApps(){return fetch(SU+"/rest/v1/apps?select=slug,title,url,emoji&is_public=eq.true&order=created_at",{headers:{"apikey":SK,"Authorization":"Bearer "+SK}}).then(function(r){return r.json()}).then(function(a){if(Array.isArray(a))sc(a);return a})}function render(apps){if(!host)return;while(host.firstChild)host.removeChild(host.firstChild);var list=document.createElement("div");list.id="sx-modal-list";var here=location.pathname.replace(/\/$/,"").split("/").pop();apps.filter(function(a){return a.slug!==here}).forEach(function(a){var lnk=document.createElement("a");lnk.href=a.url;lnk.target="_blank";lnk.rel="noopener noreferrer";var e=document.createElement("span");e.className="e";e.textContent=a.emoji||"🎮";var n=document.createElement("span");n.textContent=a.title;lnk.appendChild(e);lnk.appendChild(n);list.appendChild(lnk)});host.appendChild(list);if(titleEl)titleEl.textContent="もっと遊ぶ ✨ ("+apps.length+"本)"}function open(){if(!m){m=document.createElement("div");m.id="sx-modal";var inner=document.createElement("div");inner.id="sx-modal-inner";var head=document.createElement("div");head.id="sx-modal-head";titleEl=document.createElement("div");titleEl.className="ttl";titleEl.textContent="もっと遊ぶ ✨";var c=document.createElement("button");c.id="sx-modal-close";c.textContent="✕";c.setAttribute("aria-label","close");c.addEventListener("click",close);head.appendChild(titleEl);head.appendChild(c);host=document.createElement("div");host.id="sx-list-host";var sk=document.createElement("div");sk.className="sx-skel";sk.textContent="読み込み中…";host.appendChild(sk);inner.appendChild(head);inner.appendChild(host);m.appendChild(inner);m.addEventListener("click",function(e){if(e.target===m)close()});document.body.appendChild(m);var cached=lc();if(cached)render(cached);fetchApps().then(function(a){if(Array.isArray(a)&&a.length)render(a)}).catch(function(){if(!cached){while(host.firstChild)host.removeChild(host.firstChild);var er=document.createElement("div");er.className="sx-skel";er.textContent="読み込みに失敗しました";host.appendChild(er)}});}m.classList.add("open")}function close(){if(m)m.classList.remove("open")}b.addEventListener("click",open);})();</script>
+<style>/* spark-rules-v1 */#sx-help{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:9999;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;border:2px solid rgba(255,255,255,.4);font-size:18px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.4)}#sx-help:active{transform:scale(.92)}#sx-rules-modal{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,sans-serif}#sx-rules-modal.open{display:flex}#sx-rules-inner{background:#1a1a2e;border:2px solid rgba(255,255,255,.2);border-radius:14px;max-width:420px;width:100%;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;color:#fff}#sx-rules-head{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}#sx-rules-head .ttl{font-size:14px;font-weight:bold}#sx-rules-close{background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer;padding:0;line-height:1;width:32px;height:32px}#sx-rules-body{padding:18px;overflow-y:auto;flex:1;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word}.sx-rules-skel{padding:32px 16px;text-align:center;opacity:.6;font-size:12px}</style>
+<button id="sx-help" aria-label="rules">?</button>
+<script>(function(){var SU="https://qheeiwmzkhovlfdruomk.supabase.co",SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoZWVpd216a2hvdmxmZHJ1b21rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2NzkyMTEsImV4cCI6MjA5MjI1NTIxMX0.eVKps24w6oydFOIQINhcuAXWlp29fXqylWOX8MxMRe0";var CK="sx_rules_cache_v2",TTL=86400000;var b=document.getElementById("sx-help");if(!b)return;var m=null,body=null;function lc(s){try{var c=JSON.parse(localStorage.getItem(CK)||"{}");var e=c[s];if(e&&Date.now()-e.ts<TTL)return e.r}catch(_){}return null}function sc(s,r){try{var c=JSON.parse(localStorage.getItem(CK)||"{}");c[s]={r:r,ts:Date.now()};localStorage.setItem(CK,JSON.stringify(c))}catch(_){}}function getSlug(){try{return location.pathname.replace(/^\/|\/$/g,"").split("/")[0]||""}catch(_){return""}}function fetchRules(s){return fetch(SU+"/rest/v1/apps?select=rules&slug=eq."+encodeURIComponent(s),{headers:{"apikey":SK,"Authorization":"Bearer "+SK}}).then(function(r){return r.json()}).then(function(d){return d&&d[0]&&d[0].rules})}function open(){if(!m){m=document.createElement("div");m.id="sx-rules-modal";var inner=document.createElement("div");inner.id="sx-rules-inner";var head=document.createElement("div");head.id="sx-rules-head";var t=document.createElement("div");t.className="ttl";t.textContent="📖 ルール / 遊び方";var c=document.createElement("button");c.id="sx-rules-close";c.textContent="✕";c.addEventListener("click",close);head.appendChild(t);head.appendChild(c);body=document.createElement("div");body.id="sx-rules-body";var sk=document.createElement("div");sk.className="sx-rules-skel";sk.textContent="読み込み中…";body.appendChild(sk);inner.appendChild(head);inner.appendChild(body);m.appendChild(inner);m.addEventListener("click",function(e){if(e.target===m)close()});document.body.appendChild(m);var slug=getSlug();var cached=lc(slug);if(cached){body.textContent=cached}fetchRules(slug).then(function(r){if(r){sc(slug,r);body.textContent=r}else if(!cached){body.textContent="このアプリのルールはまだ用意されていません。"}}).catch(function(){if(!cached)body.textContent="読み込みに失敗しました"});}m.classList.add("open")}function close(){if(m)m.classList.remove("open")}b.addEventListener("click",open);})();</script>
+<script>/* spark-share-v1 */(function(){var SU=location.href,TT=document.title;function share(){if(navigator.share){navigator.share({title:TT,url:SU}).catch(function(){})}else{try{navigator.clipboard.writeText(SU);if(window.SX)SX.success("URLをコピーしました")}catch(_){}}}window.SX_SHARE=share;document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-share],.sx-share,#btn-share");if(t){e.preventDefault();share()}})})();</script>
+</body>
+</html>
